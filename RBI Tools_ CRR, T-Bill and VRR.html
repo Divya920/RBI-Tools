@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RBI Tools: CRR, T-Bill and VRR</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef3f0;--surface:#fff;--ink:#12302a;--muted:#4d6660;--line:#cbd9d3;--accent:#b8861f;--accent-ink:#fff;--good:#1b6b4a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c19;--surface:#172925;--ink:#e6f0ec;--muted:#9bb3ac;--line:#2b423c;--accent:#e0b04a;--accent-ink:#1a1405;--good:#6fd0a3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c19;--surface:#172925;--ink:#e6f0ec;--muted:#9bb3ac;--line:#2b423c;--accent:#e0b04a;--accent-ink:#1a1405;--good:#6fd0a3;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 18px 40px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:2rem;font-weight:700}
+h2{font-size:1.5rem;font-weight:700;margin-bottom:6px}
+p{margin:0 0 14px}
+.sub{color:var(--muted);margin:8px 0 24px}
+.menu{display:grid;gap:12px}
+.menu a{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:16px 18px}
+.menu a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.back:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.menu strong{display:block;font:700 1.15rem "Bricolage Grotesque",system-ui,sans-serif}
+.menu span{color:var(--muted);font-size:.95rem}
+.back{display:inline-block;margin-bottom:18px;color:var(--ink);font-weight:600;text-decoration:underline}
+.view{display:none}.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:14px}
+button{font:600 1rem "Public Sans",system-ui,sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:11px 18px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.out{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row b{text-align:right}
+.big{color:var(--good)}
+.err{color:#c0392b;font-weight:600}
+.note{color:var(--muted);font-size:.88rem;margin-top:14px}
+.bid{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end}
+.bid input{margin-bottom:8px}
+.bid button{margin-bottom:8px;padding:10px 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.qr{margin-top:24px;text-align:center}
+.qr img{width:180px;height:180px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px;border:1px solid var(--line)}
+.qr strong{display:block;font:700 1.1rem "Bricolage Grotesque",system-ui,sans-serif;margin-bottom:10px}
+.qr input{font-size:.8rem;margin:10px 0 0}
+footer{margin-top:32px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+
+<section class="view on" id="home">
+  <h1>RBI tools</h1>
+  <p class="sub">Four small tools based on the RBI updates of 27 November 2026. Pick one to try it.</p>
+  <nav class="menu">
+    <a href="#crr"><strong>CRR calculator</strong><span>See how the change from 99% to 90% frees up bank cash.</span></a>
+    <a href="#tbill"><strong>T-Bill yield calculator</strong><span>Find your yearly return on a Treasury Bill.</span></a>
+    <a href="#vrr"><strong>VRR auction simulator</strong><span>See how RBI shares its money among bidding banks.</span></a>
+    <a href="#fema"><strong>FEMA remittance checker</strong><span>Check how much you can still send abroad this year.</span></a>
+  </nav>
+  <div class="card qr">
+    <strong>Scan to open on your phone</strong>
+    <div id="qrBox"></div>
+  </div>
+</section>
+
+<section class="view" id="crr">
+  <a class="back" href="#home">Back to menu</a>
+  <h2>CRR calculator</h2>
+  <p class="sub">Banks keep a share of their deposits with RBI as the Cash Reserve Ratio (CRR). The daily minimum they must hold falls from 99% to 90% of that amount. The CRR rate itself does not change.</p>
+  <div class="card">
+    <label for="ndtl">Bank deposits (₹ crore)</label>
+    <input id="ndtl" type="number" inputmode="decimal" min="0" value="100000">
+    <label for="crrRate">CRR rate (%)</label>
+    <input id="crrRate" type="number" inputmode="decimal" min="0" step="0.01" value="3">
+    <button id="crrBtn" type="button">Calculate</button>
+    <div class="out" id="crrOut" aria-live="polite"></div>
+  </div>
+  <p class="note">The deposit amount and CRR rate are example values. Check RBI’s website for the current rate.</p>
+</section>
+
+<section class="view" id="tbill">
+  <a class="back" href="#home">Back to menu</a>
+  <h2>T-Bill yield calculator</h2>
+  <p class="sub">You buy a Treasury Bill below ₹100 and the government pays back ₹100 when it matures. The difference is your profit.</p>
+  <div class="card">
+    <label for="price">Price you pay (₹ per ₹100)</label>
+    <input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="98.5">
+    <label for="days">Type of T-Bill</label>
+    <select id="days"><option value="91">91-day</option><option value="182">182-day</option><option value="364">364-day</option></select>
+    <button id="tbBtn" type="button">Calculate</button>
+    <div class="out" id="tbOut" aria-live="polite"></div>
+  </div>
+  <p class="note">Simple yield formula: (profit ÷ price) × (365 ÷ days) × 100. Real auction prices and yields are published by RBI.</p>
+</section>
+
+<section class="view" id="vrr">
+  <a class="back" href="#home">Back to menu</a>
+  <h2>VRR auction simulator</h2>
+  <p class="sub">In a Variable Rate Repo (VRR) auction, RBI lends money to banks for a few days. Banks that offer the highest rate are served first, until the money runs out.</p>
+  <div class="card">
+    <label for="total">Amount on offer (₹ crore)</label>
+    <input id="total" type="number" inputmode="decimal" min="0" value="75000">
+    <label>Bids: bank, amount (₹ crore), rate (%)</label>
+    <div id="bids"></div>
+    <button class="ghost" id="addBid" type="button">Add a bid</button>
+    <button id="vrrBtn" type="button">Run auction</button>
+    <div class="out" id="vrrOut" aria-live="polite"></div>
+  </div>
+  <p class="note">This is a simple simulation with made-up bids. Real RBI auctions have more rules.</p>
+</section>
+
+<section class="view" id="fema">
+  <a class="back" href="#home">Back to menu</a>
+  <h2>FEMA remittance checker</h2>
+  <p class="sub">The Foreign Exchange Management Act (FEMA) is the law that governs money moving in and out of India. Under the Liberalised Remittance Scheme (LRS), a resident individual can send a limited amount abroad each financial year (April to March).</p>
+  <div class="card">
+    <label for="lrsLimit">Yearly limit (US dollars)</label>
+    <input id="lrsLimit" type="number" inputmode="decimal" min="0" value="250000">
+    <label for="lrsUsed">Already sent this financial year (US dollars)</label>
+    <input id="lrsUsed" type="number" inputmode="decimal" min="0" value="50000">
+    <label for="lrsNew">Amount you want to send now (US dollars)</label>
+    <input id="lrsNew" type="number" inputmode="decimal" min="0" value="20000">
+    <label for="lrsRate">Exchange rate (₹ per US dollar)</label>
+    <input id="lrsRate" type="number" inputmode="decimal" min="0" step="0.01" value="88">
+    <button id="femaBtn" type="button">Check</button>
+    <div class="out" id="femaOut" aria-live="polite"></div>
+  </div>
+  <p class="note">The limit and exchange rate are example values. Check RBI’s website for the current LRS limit and rules.</p>
+</section>
+
+<footer>Built by Bandi Divya, PO Batch 21, Section D. For learning only, not financial advice.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+  var ids=["home","crr","tbill","vrr","fema"];
+  function show(h){
+    if(ids.indexOf(h)<0)h="home";
+    ids.forEach(function(i){document.getElementById(i).classList.toggle("on",i===h)});
+    try{window.scrollTo(0,0)}catch(e){}
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest?e.target.closest('a[href^="#"]'):null;
+    if(!a)return;
+    e.preventDefault();
+    show(a.getAttribute("href").slice(1));
+  });
+  show("home");
+
+  function drawQR(){
+    var u=location.href.split("#")[0],b=$("qrBox");
+    if(!/^https?:\/\//i.test(u)){b.textContent="Put this page online to see its QR code.";return}
+    try{var q=qrcode(0,"M");q.addData(u);q.make();b.innerHTML=q.createImgTag(5,2,"QR code for this page")}
+    catch(e){b.textContent="The QR code could not be drawn."}
+  }
+  drawQR();
+
+  function $(id){return document.getElementById(id)}
+  function num(id){return parseFloat($(id).value)}
+  function fmt(n,d){return n.toLocaleString("en-IN",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+  function row(l,v,c){return '<div class="row"><span>'+l+'</span><b class="'+(c||"")+'">'+v+'</b></div>'}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  $("crrBtn").onclick=function(){
+    var n=num("ndtl"),r=num("crrRate"),o=$("crrOut");
+    if(!(n>=0)||!(r>=0)){o.innerHTML='<span class="err">Enter deposits and a CRR rate of 0 or more.</span>';return}
+    var req=n*r/100;
+    o.innerHTML=row("Required CRR",'₹ '+fmt(req,2)+' crore')
+      +row("Old daily minimum (99%)",'₹ '+fmt(req*.99,2)+' crore')
+      +row("New daily minimum (90%)",'₹ '+fmt(req*.90,2)+' crore')
+      +row("Cash freed up each day",'₹ '+fmt(req*.09,2)+' crore',"big");
+  };
+
+  $("tbBtn").onclick=function(){
+    var p=num("price"),d=parseInt($("days").value,10),o=$("tbOut");
+    if(!(p>0)||p>=100){o.innerHTML='<span class="err">Enter a price above 0 and below 100.</span>';return}
+    var profit=100-p,period=profit/p*100,yr=profit/p*(365/d)*100;
+    o.innerHTML=row("Profit per ₹100",'₹ '+fmt(profit,2))
+      +row("Return over "+d+" days",fmt(period,2)+' %')
+      +row("Yearly yield",fmt(yr,2)+' %',"big");
+  };
+
+  var defaults=[["Bank A",30000,6.60],["Bank B",25000,6.55],["Bank C",40000,6.50]];
+  function addBid(v){
+    var d=document.createElement("div");d.className="bid";
+    d.innerHTML='<input aria-label="Bank name" value="'+esc(v[0])+'">'
+      +'<input aria-label="Amount in crore" type="number" inputmode="decimal" min="0" value="'+v[1]+'">'
+      +'<input aria-label="Rate in percent" type="number" inputmode="decimal" min="0" step="0.01" value="'+v[2]+'">'
+      +'<button class="ghost" type="button" aria-label="Remove bid">X</button>';
+    d.querySelector("button").onclick=function(){d.remove()};
+    $("bids").appendChild(d);
+  }
+  defaults.forEach(addBid);
+  $("addBid").onclick=function(){addBid(["Bank "+String.fromCharCode(65+$("bids").children.length%26),10000,6.45])};
+
+  $("vrrBtn").onclick=function(){
+    var left=num("total"),o=$("vrrOut");
+    if(!(left>=0)){o.innerHTML='<span class="err">Enter the amount on offer.</span>';return}
+    var bids=[].map.call($("bids").children,function(r){var i=r.querySelectorAll("input");
+      return {name:i[0].value||"Bank",amt:parseFloat(i[1].value),rate:parseFloat(i[2].value)}})
+      .filter(function(b){return b.amt>=0&&!isNaN(b.rate)});
+    if(!bids.length){o.innerHTML='<span class="err">Add at least one bid with an amount and rate.</span>';return}
+    bids.sort(function(a,b){return b.rate-a.rate});
+    var rows="",given=0;
+    bids.forEach(function(b){
+      var g=Math.min(b.amt,left);left-=g;given+=g;
+      rows+="<tr><td>"+esc(b.name)+"</td><td>"+fmt(b.amt)+"</td><td>"+b.rate.toFixed(2)+" %</td><td><b>"+fmt(g)+"</b></td></tr>";
+    });
+    o.innerHTML='<div class="scroll"><table><thead><tr><th>Bank</th><th>Asked</th><th>Rate</th><th>Gets</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      +row("Total given out",'₹ '+fmt(given)+' crore',"big")+row("Left with RBI",'₹ '+fmt(left)+' crore');
+  };
+
+  $("femaBtn").onclick=function(){
+    var lim=num("lrsLimit"),used=num("lrsUsed"),nw=num("lrsNew"),rate=num("lrsRate"),o=$("femaOut");
+    if(!(lim>=0)||!(used>=0)||!(nw>=0)||!(rate>0)){o.innerHTML='<span class="err">Fill every box with a number. The exchange rate must be above 0.</span>';return}
+    var total=used+nw,left=lim-total,ok=left>=0;
+    o.innerHTML=row("Sent so far plus this amount",'$ '+fmt(total))
+      +row("This amount in rupees",'₹ '+fmt(nw*rate))
+      +row(ok?"Limit left after this":"Over the limit by",'$ '+fmt(Math.abs(left)),ok?"big":"err")
+      +row("Result",ok?"Within the yearly limit":"More than the yearly limit",ok?"big":"err");
+  };
+})();
+</script>
+</body>
+</html>
