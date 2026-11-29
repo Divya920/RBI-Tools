@@ -43,22 +43,22 @@ This project is for learning only and is not financial advice.
 
 How it helps banks
 
-This is a learning tool, not a system for real bank decisions. Still, it can help banks and bank staff in these ways:
+1.This is a learning tool, not a system for real bank decisions. Still, it can help banks and bank staff in these ways:
 
-Training for new staff:
+2.Training for new staff:
 Probationary Officers (POs) and new joiners can quickly understand CRR, T-Bills, VRR auctions and FEMA limits by trying them with numbers.
 
-Understanding liquidity:
+3.Understanding liquidity:
 The CRR tool shows how a lower daily minimum (99% to 90%) frees up cash that a bank can use for lending and day-to-day needs.
 
-Understanding RBI auctions:
+4.Understanding RBI auctions:
 The VRR simulator shows how bids are served from the highest rate down, which helps staff see how banks get short-term funds from RBI.
 
-Understanding investments:
+5.Understanding investments:
 The T-Bill tool shows how the price paid turns into a yearly yield, which helps in talking about government securities.
 
-Helping customers:
+6.Helping customers:
 Staff can use the FEMA checker to explain to customers, in simple words, how the yearly LRS limit for sending money abroad works.
 
-Quick and consistent explanation:
+7.Quick and consistent explanation:
 Branches and training sessions can share one link or QR code, so everyone sees the same simple explanation.
